@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India's Subscription Economy: An Interactive Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with a Tech Blue Accent -->
+    <!-- Application Structure Plan: The SPA is a single-page narrative journey. The structure is thematic: Problem -> Solution -> Competitors -> Features -> Smart Insights -> Roadmap. The new "Smart Insights" section is strategically placed after "Features" to demonstrate the app's evolution from a simple tracker to an intelligent financial advisor. This section directly addresses the user's request by simulating AI-driven recommendations and social benchmarking, showing how the app provides proactive, personalized value beyond basic management. This flow guides the user from understanding the market need to seeing the power of the proposed intelligent solution. -->
+    <!-- Visualization & Content Choices: 
+        - Key Stats (Hero): Goal: Inform/Impact. Method: Animated counters (JS). Justification: Grabs attention and highlights the market scale.
+        - Subscription Overload (The Problem): Goal: Inform/Compare. Method: Chart.js Doughnut Chart. Justification: Visually represents the consumer pain point of managing multiple subscriptions.
+        - Tech Advantage (The Solution): Goal: Organize/Inform. Method: HTML/CSS/JS interactive diagram. Justification: Simplifies the core "Detect-Analyze-Act" technological differentiator.
+        - Competitive Matrix (Comparison): Goal: Compare. Method: Interactive HTML table with JS highlighting. Justification: Transforms a static table into a dynamic comparison tool.
+        - Product Features (Deep Dive): Goal: Organize. Method: Tabbed interface (JS). Justification: Breaks down the extensive feature list into manageable chunks.
+        - Smart Recommendations (Insights): Goal: Inform/Advise. Method: Dynamic HTML cards. Justification: Simulates proactive, AI-driven alerts that provide actionable savings advice, a key user request.
+        - Peer Benchmarking (Insights): Goal: Compare/Inform. Method: Interactive Chart.js Bar Chart. Justification: Fulfills the user's request for an anonymous social comparison feature, using data visualization to provide context on spending habits.
+        - Phased Rollout (Roadmap): Goal: Change/Organize. Method: HTML/CSS vertical timeline. Justification: Presents the go-to-market strategy in a clear, time-based visual format.
+        - All visualizations use Canvas via Chart.js or are built with structured HTML/CSS and JS, adhering to the NO SVG/Mermaid constraint. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9FAFB;
+            color: #1F2937;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            display: block;
+            margin-top: 5px;
+            right: 0;
+            background: #3B82F6;
+            transition: width 0.3s ease;
+            -webkit-transition: width 0.3s ease;
+        }
+        .nav-link:hover:after {
+            width: 100%;
+            left: 0;
+            background-color: #3B82F6;
+        }
+        .nav-link.active {
+            color: #3B82F6;
+            font-weight: 600;
+        }
+        .stat-card, .feature-card, .competitor-card, .phase-card, .insight-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover, .feature-card:hover, .competitor-card:hover, .phase-card:hover, .insight-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tab.active {
+            border-color: #3B82F6;
+            color: #3B82F6;
+            background-color: #EFF6FF;
+        }
+        .matrix-table th, .matrix-table td {
+            transition: background-color 0.3s ease;
+        }
+        .matrix-table tr:hover td {
+            background-color: #F3F4F6;
+        }
+        .highlight {
+            background-color: #DBEAFE !important;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        .benchmark-chart-container {
+             position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-gray-800">
+                Sub<span class="text-blue-500">Track</span> India
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#problem" class="nav-link text-gray-600 hover:text-blue-500">The Problem</a>
+                <a href="#solution" class="nav-link text-gray-600 hover:text-blue-500">The Solution</a>
+                <a href="#competitors" class="nav-link text-gray-600 hover:text-blue-500">Competitors</a>
+                <a href="#features" class="nav-link text-gray-600 hover:text-blue-500">Features</a>
+                <a href="#insights" class="nav-link text-gray-600 hover:text-blue-500">Smart Insights</a>
+                <a href="#roadmap" class="nav-link text-gray-600 hover:text-blue-500">Roadmap</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-800 leading-tight">Taming India's Subscription Tsunami</h1>
+                <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">The boom in digital services has created a paradox: more choice, but less control. This report analyzes the "subscription fatigue" overwhelming Indian consumers and presents a strategic blueprint for a solution.</p>
+            </div>
+        </section>
+
+        <section id="problem" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">The Landscape of Overload</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">The Indian market is vast and growing, but this growth has created significant consumer pain points. The data reveals a clear and urgent demand for a unified management platform.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                    <div class="stat-card bg-white p-6 rounded-lg shadow-md text-center">
+                        <div class="text-blue-500 text-4xl mb-2">📈</div>
+                        <h3 class="text-4xl font-bold text-gray-800" data-target="89">0</h3>
+                        <p class="text-gray-600">% of consumers feel there are too many subscription services.</p>
+                    </div>
+                    <div class="stat-card bg-white p-6 rounded-lg shadow-md text-center">
+                        <div class="text-blue-500 text-4xl mb-2">📱</div>
+                        <h3 class="text-4xl font-bold text-gray-800" data-target="92">0</h3>
+                        <p class="text-gray-600">% want a unified platform to manage them all.</p>
+                    </div>
+                    <div class="stat-card bg-white p-6 rounded-lg shadow-md text-center">
+                        <div class="text-blue-500 text-4xl mb-2">💸</div>
+                        <h3 class="text-4xl font-bold text-gray-800" data-target="70">0</h3>
+                        <p class="text-gray-600">% subscribe to services they forget about or rarely use.</p>
+                    </div>
+                    <div class="stat-card bg-white p-6 rounded-lg shadow-md text-center">
+                         <div class="text-blue-500 text-4xl mb-2">🗓️</div>
+                        <h3 class="text-4xl font-bold text-gray-800" data-target="56">0</h3>
+                        <p class="text-gray-600">% struggle to remember billing dates for their subscriptions.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-800">Juggling Multiple Subscriptions</h3>
+                            <p class="mt-2 text-gray-600">The reality for most consumers is a complex web of recurring payments. This chart illustrates the distribution of subscription management, showing that nearly a quarter of users are juggling more than six services simultaneously, amplifying the need for a centralized solution.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="subscriptionDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="solution" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">A New Foundation: Trust and Control</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Our proposed solution pivots away from insecure data scraping. By leveraging India's digital public infrastructure, we can offer an unparalleled level of security and user empowerment.</p>
+                </div>
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex flex-col md:flex-row justify-center items-center space-y-8 md:space-y-0 md:space-x-8">
+                        <div class="solution-step text-center p-6 border-2 border-gray-200 rounded-lg w-full md:w-1/3">
+                            <div class="text-4xl mb-4">🔍</div>
+                            <h3 class="text-xl font-bold text-gray-800">1. Detect</h3>
+                            <p class="text-gray-600 mt-2">Securely identify all recurring payments using the RBI-regulated Account Aggregator framework. No sharing of bank passwords needed.</p>
+                        </div>
+                         <div class="text-gray-300 text-4xl font-light hidden md:block">&rarr;</div>
+                        <div class="solution-step text-center p-6 border-2 border-gray-200 rounded-lg w-full md:w-1/3">
+                            <div class="text-4xl mb-4">🧠</div>
+                            <h3 class="text-xl font-bold text-gray-800">2. Analyze</h3>
+                            <p class="text-gray-600 mt-2">Our AI engine provides insights on spending, flags unused subscriptions, and finds personalized ways to save money.</p>
+                        </div>
+                        <div class="text-gray-300 text-4xl font-light hidden md:block">&rarr;</div>
+                        <div class="solution-step text-center p-6 border-2 border-gray-200 rounded-lg w-full md:w-1/3">
+                            <div class="text-4xl mb-4">✅</div>
+                            <h3 class="text-xl font-bold text-gray-800">3. Act</h3>
+                            <p class="text-gray-600 mt-2">Directly pause or cancel subscriptions with one tap through integrated UPI AutoPay mandate control.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="competitors" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">The Competitive Arena</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">The market has existing players, but a strategic gap exists. By focusing on security and deep integration with India's tech stack, we can create a powerful, defensible market position. Hover over a row to see how we compare.</p>
+                </div>
+                <div class="bg-white p-4 sm:p-8 rounded-lg shadow-lg overflow-x-auto">
+                    <table class="w-full text-left matrix-table">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="p-4 font-semibold">Feature</th>
+                                <th class="p-4 font-semibold text-center text-blue-600">Our App</th>
+                                <th class="p-4 font-semibold text-center">Rocket Money</th>
+                                <th class="p-4 font-semibold text-center">SubTracker</th>
+                                <th class="p-4 font-semibold text-center">Fleek (India)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b">
+                                <td class="p-4 font-medium">Detection Method</td>
+                                <td class="p-4 text-center font-bold text-green-600">Account Aggregator</td>
+                                <td class="p-4 text-center text-yellow-600">Bank Scraping</td>
+                                <td class="p-4 text-center">Manual</td>
+                                <td class="p-4 text-center text-yellow-600">SMS/Gmail Scan</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="p-4 font-medium">In-App Cancellation</td>
+                                <td class="p-4 text-center font-bold text-green-600">Direct UPI Control</td>
+                                <td class="p-4 text-center">Concierge</td>
+                                <td class="p-4 text-center">Guided</td>
+                                <td class="p-4 text-center">Toggle-based</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="p-4 font-medium">AI Usage Alerts</td>
+                                <td class="p-4 text-center font-bold text-green-600">Yes</td>
+                                <td class="p-4 text-center text-red-500">No</td>
+                                <td class="p-4 text-center text-red-500">No</td>
+                                <td class="p-4 text-center">Limited</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="p-4 font-medium">Subscription Sharing</td>
+                                <td class="p-4 text-center font-bold text-green-600">Integrated Splitting</td>
+                                <td class="p-4 text-center text-red-500">No</td>
+                                <td class="p-4 text-center text-red-500">No</td>
+                                <td class="p-4 text-center">Yes</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-medium">Gamification</td>
+                                <td class="p-4 text-center font-bold text-green-600">Yes</td>
+                                <td class="p-4 text-center text-red-500">No</td>
+                                <td class="p-4 text-center text-red-500">No</td>
+                                <td class="p-4 text-center">Rewards</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">A Feature Set for Financial Wellness</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Beyond simple tracking, our app is designed to be a proactive financial companion, offering features that inform, empower, and engage.</p>
+                </div>
+                <div>
+                    <div class="flex justify-center border-b mb-8">
+                        <button class="tab active py-2 px-6 font-semibold border-b-2" data-tab="core">Core Platform</button>
+                        <button class="tab py-2 px-6 font-semibold border-b-2 border-transparent text-gray-500" data-tab="advanced">Advanced Intelligence</button>
+                        <button class="tab py-2 px-6 font-semibold border-b-2 border-transparent text-gray-500" data-tab="social">Social & Engagement</button>
+                    </div>
+                    <div id="tab-content">
+                        <div class="tab-pane active" id="core">
+                            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                <div class="feature-card p-6 bg-gray-50 rounded-lg">
+                                    <h3 class="font-bold text-xl mb-2">Unified Dashboard</h3>
+                                    <p class="text-gray-600">A single, clean interface to see all your subscriptions—detected automatically or added manually—in one place.</p>
+                                </div>
+                                <div class="feature-card p-6 bg-gray-50 rounded-lg">
+                                    <h3 class="font-bold text-xl mb-2">Spending Analytics</h3>
+                                    <p class="text-gray-600">Visualize where your money is going with historical trends and automatic categorization of expenses.</p>
+                                </div>
+                                <div class="feature-card p-6 bg-gray-50 rounded-lg">
+                                    <h3 class="font-bold text-xl mb-2">Smart Alerts</h3>
+                                    <p class="text-gray-600">Get timely reminders for upcoming renewals, price hikes, and expiring free trials so you're never caught off guard.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane hidden" id="advanced">
+                             <div class="grid md:grid-cols-2 gap-8">
+                                <div class="feature-card p-6 bg-gray-50 rounded-lg">
+                                    <h3 class="font-bold text-xl mb-2">AI Health Score</h3>
+                                    <p class="text-gray-600">Our AI analyzes your spending to identify underused or redundant subscriptions, giving you a "Subscription Health Score" and proactive alerts to cut waste.</p>
+                                </div>
+                                <div class="feature-card p-6 bg-gray-50 rounded-lg">
+                                    <h3 class="font-bold text-xl mb-2">Personalized Savings</h3>
+                                    <p class="text-gray-600">The AI actively finds ways for you to save, suggesting switches to more economical plans or flagging bills that are higher than average.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane hidden" id="social">
+                            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                <div class="feature-card p-6 bg-gray-50 rounded-lg">
+                                    <h3 class="font-bold text-xl mb-2">Integrated Sharing</h3>
+                                    <p class="text-gray-600">Easily manage shared family or group plans, and automate payment collections from friends via UPI.</p>
+                                </div>
+                                <div class="feature-card p-6 bg-gray-50 rounded-lg">
+                                    <h3 class="font-bold text-xl mb-2">Peer Benchmarking</h3>
+                                    <p class="text-gray-600">Anonymously compare your spending habits to peers in your demographic to gain valuable context and insights.</p>
+                                </div>
+                                <div class="feature-card p-6 bg-gray-50 rounded-lg">
+                                    <h3 class="font-bold text-xl mb-2">Gamification</h3>
+                                    <p class="text-gray-600">Earn badges and rewards for positive financial actions, turning the chore of money management into an engaging journey.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="insights" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Smart Insights Engine</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">This is where the app becomes more than a tracker—it becomes your proactive financial advisor. We use data to provide personalized, actionable advice and valuable context on your spending.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-12 items-start">
+                    <div class="bg-white p-8 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">💡 Smart Recommendations</h3>
+                        <div class="space-y-6">
+                            <div class="insight-card bg-yellow-50 border border-yellow-200 p-4 rounded-lg flex items-start space-x-4">
+                                <div class="text-2xl mt-1">🤔</div>
+                                <div>
+                                    <h4 class="font-bold text-yellow-800">Redundant Subscriptions Detected</h4>
+                                    <p class="text-yellow-700">We noticed you have active subscriptions to both <span class="font-semibold">Spotify</span> and <span class="font-semibold">YouTube Premium</span>. Are you using both music services? Consolidating could save you money.</p>
+                                </div>
+                            </div>
+                             <div class="insight-card bg-blue-50 border border-blue-200 p-4 rounded-lg flex items-start space-x-4">
+                                <div class="text-2xl mt-1">💰</div>
+                                <div>
+                                    <h4 class="font-bold text-blue-800">Plan Optimization Opportunity</h4>
+                                    <p class="text-blue-700">You could save <span class="font-semibold">₹1,200 per year</span> by switching your Disney+ Hotstar plan from a monthly to an annual payment. Would you like to explore this?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2 text-center">📊 Anonymous Peer Benchmarking</h3>
+                        <p class="text-center text-gray-600 mb-6">See how your spending compares to others. All data is aggregated and anonymized to protect your privacy.</p>
+                        <div class="mb-4">
+                            <label for="category-select" class="block text-sm font-medium text-gray-700">Select a Category:</label>
+                            <select id="category-select" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option value="entertainment">Entertainment</option>
+                                <option value="productivity">Productivity</option>
+                                <option value="wellness">Health & Wellness</option>
+                            </select>
+                        </div>
+                        <div class="benchmark-chart-container">
+                            <canvas id="benchmarkChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="roadmap" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Strategic Rollout Plan</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Our go-to-market strategy is a phased approach, designed to build a solid foundation, layer on intelligence, and then foster long-term community engagement.</p>
+                </div>
+                <div class="relative max-w-2xl mx-auto">
+                    <div class="border-l-2 border-blue-500 absolute h-full top-0 left-4"></div>
+                    <div class="space-y-12">
+                        <div class="phase-card pl-12 relative">
+                            <div class="absolute w-8 h-8 bg-blue-500 rounded-full mt-1.5 -left-4 border-4 border-white"></div>
+                            <div class="bg-white p-6 rounded-lg shadow-md">
+                                <span class="text-sm font-semibold text-blue-600 bg-blue-100 py-1 px-3 rounded-full">Phase 1</span>
+                                <h3 class="text-xl font-bold mt-2">The Foundation (MVP)</h3>
+                                <p class="text-gray-600 mt-1">Launch with a flawless Account Aggregator integration, a polished dashboard, and robust manual tracking to perfect the core user experience.</p>
+                            </div>
+                        </div>
+                        <div class="phase-card pl-12 relative">
+                            <div class="absolute w-8 h-8 bg-blue-500 rounded-full mt-1.5 -left-4 border-4 border-white"></div>
+                             <div class="bg-white p-6 rounded-lg shadow-md">
+                                <span class="text-sm font-semibold text-blue-600 bg-blue-100 py-1 px-3 rounded-full">Phase 2</span>
+                                <h3 class="text-xl font-bold mt-2">The Intelligence Layer</h3>
+                                <p class="text-gray-600 mt-1">Introduce the AI engine, rolling out the Subscription Health Score, underuse alerts, and personalized savings recommendations.</p>
+                            </div>
+                        </div>
+                        <div class="phase-card pl-12 relative">
+                            <div class="absolute w-8 h-8 bg-blue-500 rounded-full mt-1.5 -left-4 border-4 border-white"></div>
+                             <div class="bg-white p-6 rounded-lg shadow-md">
+                                <span class="text-sm font-semibold text-blue-600 bg-blue-100 py-1 px-3 rounded-full">Phase 3</span>
+                                <h3 class="text-xl font-bold mt-2">Community & Engagement</h3>
+                                <p class="text-gray-600 mt-1">Build network effects with integrated subscription sharing, peer benchmarking, and a full gamification and rewards system.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 SubTrack India. A strategic analysis for a new era of financial control.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const animatedCounters = document.querySelectorAll('[data-target]');
+            const animateCounter = (el) => {
+                const target = +el.getAttribute('data-target');
+                const duration = 1500;
+                const stepTime = Math.abs(Math.floor(duration / target));
+                let current = 0;
+                const timer = setInterval(() => {
+                    current += 1;
+                    el.innerText = current;
+                    if (current === target) {
+                        clearInterval(timer);
+                    }
+                }, stepTime);
+            };
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.5
+            };
+
+            const counterObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            animatedCounters.forEach(counter => {
+                counterObserver.observe(counter);
+            });
+
+            const ctx = document.getElementById('subscriptionDistributionChart').getContext('2d');
+            const subscriptionDistributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['2-3 Subscriptions', '4-5 Subscriptions', '6+ Subscriptions', '1 Subscription'],
+                    datasets: [{
+                        label: '% of Users',
+                        data: [47, 23, 23, 7],
+                        backgroundColor: [
+                            '#14B8A6',
+                            '#8B5CF6',
+                            '#4F46E5',
+                            '#60A5FA'
+                        ],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const tabs = document.querySelectorAll('.tab');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const target = tab.getAttribute('data-tab');
+                    tabPanes.forEach(pane => {
+                        if (pane.id === target) {
+                            pane.classList.add('active');
+                            pane.classList.remove('hidden');
+                        } else {
+                            pane.classList.remove('active');
+                            pane.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const tableRows = document.querySelectorAll('.matrix-table tbody tr');
+            tableRows.forEach(row => {
+                row.addEventListener('mouseover', () => {
+                    row.querySelectorAll('td').forEach(td => td.classList.add('highlight'));
+                });
+                row.addEventListener('mouseout', () => {
+                    row.querySelectorAll('td').forEach(td => td.classList.remove('highlight'));
+                });
+            });
+
+            const sections = document.querySelectorAll('main section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const navObserverOptions = {
+                rootMargin: '-50% 0px -50% 0px',
+                threshold: 0
+            };
+
+            const navObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, navObserverOptions);
+
+            sections.forEach(section => {
+                navObserver.observe(section);
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    document.querySelector(targetId).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+
+            const benchmarkData = {
+                entertainment: { your_spend: 850, peer_average: 650 },
+                productivity: { your_spend: 400, peer_average: 550 },
+                wellness: { your_spend: 1200, peer_average: 1350 }
+            };
+
+            const benchmarkCtx = document.getElementById('benchmarkChart').getContext('2d');
+            let benchmarkChart = new Chart(benchmarkCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Your Monthly Spend', 'Peer Average Spend'],
+                    datasets: [{
+                        label: 'Monthly Spend (₹)',
+                        data: [benchmarkData.entertainment.your_spend, benchmarkData.entertainment.peer_average],
+                        backgroundColor: [
+                            '#3B82F6',
+                            '#9CA3AF'
+                        ],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Amount (₹)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Entertainment Spending Comparison'
+                        }
+                    }
+                }
+            });
+            
+            const categorySelect = document.getElementById('category-select');
+            categorySelect.addEventListener('change', (e) => {
+                const selectedCategory = e.target.value;
+                const data = benchmarkData[selectedCategory];
+                benchmarkChart.data.datasets[0].data = [data.your_spend, data.peer_average];
+                const categoryName = e.target.options[e.target.selectedIndex].text;
+                benchmarkChart.options.plugins.title.text = `${categoryName} Spending Comparison`;
+                benchmarkChart.update();
+            });
+        });
+    </script>
+</body>
+</html>
